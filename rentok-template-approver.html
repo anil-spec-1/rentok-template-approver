@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentOk — WhatsApp Template Approver</title>
+<style>
+  :root {
+    --blue: #2563eb; --blue-dark: #1d4ed8; --blue-light: #eff6ff;
+    --green: #16a34a; --green-light: #f0fdf4;
+    --red: #dc2626; --red-light: #fef2f2;
+    --amber: #d97706; --amber-light: #fffbeb;
+    --purple: #7c3aed; --purple-light: #f5f3ff;
+    --gray: #6b7280; --gray-light: #f3f4f6; --border: #e5e7eb;
+    --text: #111827;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text); background: #f9fafb; min-height: 100vh;
+  }
+  header {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 14px 24px; display: flex; align-items: center; gap: 12px;
+  }
+  header .logo {
+    background: var(--blue); color: #fff; font-weight: 700; font-size: 14px;
+    padding: 6px 10px; border-radius: 8px; letter-spacing: 0.3px;
+  }
+  header h1 { font-size: 17px; font-weight: 600; }
+  header .conn {
+    margin-left: auto; font-size: 12.5px; color: var(--gray);
+    display: flex; align-items: center; gap: 14px;
+  }
+  header .conn .badge { display: flex; align-items: center; gap: 6px; }
+  header .conn .dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; }
+  header .conn.ok .dot { background: var(--green); }
+  header .conn.ok { color: var(--green); }
+  header .conn .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; }
+  header .conn .ai-ok .ai-dot { background: var(--purple); }
+  header .conn .ai-ok { color: var(--purple); }
+
+  nav {
+    display: flex; gap: 4px; padding: 10px 24px 0; background: #fff;
+    border-bottom: 1px solid var(--border);
+  }
+  nav button {
+    border: none; background: none; font: inherit; font-size: 13.5px; font-weight: 500;
+    color: var(--gray); padding: 10px 16px; cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+  }
+  nav button .step {
+    display: inline-block; width: 19px; height: 19px; line-height: 19px; text-align: center;
+    border-radius: 50%; background: var(--gray-light); color: var(--gray);
+    font-size: 11px; font-weight: 700; margin-right: 6px;
+  }
+  nav button.active { color: var(--blue); border-bottom-color: var(--blue); }
+  nav button.active .step { background: var(--blue); color: #fff; }
+  nav button.done .step { background: var(--green); color: #fff; }
+
+  main { max-width: 1160px; margin: 0 auto; padding: 24px; }
+  section { display: none; }
+  section.active { display: block; }
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 22px; margin-bottom: 16px;
+  }
+  .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .card p.sub { font-size: 13px; color: var(--gray); margin-bottom: 14px; }
+  .hint {
+    font-size: 12.5px; color: var(--gray); background: var(--gray-light);
+    border-radius: 8px; padding: 10px 12px; margin-top: 12px; line-height: 1.5;
+  }
+  .hint.purple { background: var(--purple-light); color: #5b21b6; }
+  label { font-size: 13px; font-weight: 500; display: block; margin-bottom: 6px; }
+  .field-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .field-row > div { flex: 1 1 220px; }
+  .field-row > div.narrow { flex: 0 1 140px; }
+  input[type="password"], input[type="text"], textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font: inherit; font-size: 13.5px;
+  }
+  input:focus, textarea:focus { outline: 2px solid var(--blue-light); border-color: var(--blue); }
+  textarea { min-height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  .btn {
+    display: inline-block; border: none; border-radius: 8px; font: inherit; font-size: 13.5px;
+    font-weight: 600; padding: 9px 18px; cursor: pointer; background: var(--blue); color: #fff;
+  }
+  .btn:hover { background: var(--blue-dark); }
+  .btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+  .btn.secondary { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn.secondary:hover { background: var(--gray-light); }
+  .btn.ai { background: var(--purple); }
+  .btn.ai:hover { background: #6d28d9; }
+  .row-flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .msg { font-size: 13px; margin-top: 10px; padding: 10px 12px; border-radius: 8px; display: none; }
+  .msg.show { display: block; }
+  .msg.ok { background: var(--green-light); color: var(--green); }
+  .msg.err { background: var(--red-light); color: var(--red); }
+
+  .dropzone {
+    border: 2px dashed var(--border); border-radius: 10px; padding: 22px; text-align: center;
+    font-size: 13px; color: var(--gray); cursor: pointer; transition: border-color .15s;
+  }
+  .dropzone.drag { border-color: var(--blue); background: var(--blue-light); }
+  .filelist { margin-top: 10px; font-size: 12.5px; color: var(--gray); line-height: 1.7; }
+  .filelist .fname { color: var(--text); font-weight: 500; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left; font-weight: 600; color: var(--gray); font-size: 11.5px;
+    text-transform: uppercase; letter-spacing: .04em;
+    padding: 8px 10px; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--gray-light); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px;
+    border-radius: 999px; white-space: nowrap;
+  }
+  .pill.ok      { background: var(--green-light); color: var(--green); }
+  .pill.bad     { background: var(--red-light);   color: var(--red); }
+  .pill.warn    { background: var(--amber-light); color: var(--amber); }
+  .pill.waiting { background: var(--blue-light);  color: var(--blue); }
+  .pill.muted   { background: var(--gray-light);  color: var(--gray); }
+  .pill.ai      { background: var(--purple-light); color: var(--purple); }
+  ul.problems { margin: 4px 0 0 16px; }
+  ul.problems li { margin-bottom: 2px; line-height: 1.45; }
+  ul.problems li.w { color: var(--amber); }
+  ul.problems li.e { color: var(--red); }
+  ul.problems li.ok { color: var(--green); }
+  ul.problems details { display: inline-block; }
+  ul.problems summary { font-size: 11.5px; }
+
+  .summary { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .summary .stat {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 16px; font-size: 13px;
+  }
+  .summary .stat b { font-size: 18px; display: block; }
+
+  #submitLog {
+    background: #0f172a; color: #e2e8f0; font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px; border-radius: 10px; padding: 14px; margin-top: 14px;
+    max-height: 260px; overflow-y: auto; display: none; line-height: 1.7; white-space: pre-wrap;
+  }
+  .mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .name-cell { font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">RentOk</div>
+  <h1>WhatsApp Template Approver</h1>
+  <div class="conn" id="connBadge">
+    <span class="badge" id="metaBadge"><span class="dot"></span><span id="connText">Meta: not connected</span></span>
+    <span class="badge ai-badge" id="aiBadge"><span class="ai-dot"></span><span id="aiConnText">AI: no key</span></span>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="setup"    class="active"><span class="step">1</span>Setup</button>
+  <button data-tab="import"><span class="step">2</span>Import</button>
+  <button data-tab="validate"><span class="step">3</span>Validate</button>
+  <button data-tab="submit"><span class="step">4</span>Submit</button>
+  <button data-tab="status"><span class="step">5</span>Status</button>
+</nav>
+
+<main>
+
+<!-- ============ 1. SETUP ============ -->
+<section id="tab-setup" class="active">
+  <div class="card">
+    <h2>Connect to Meta (WhatsApp Business Platform)</h2>
+    <p class="sub">Everything you paste here stays in this browser tab's memory only — nothing is stored, embedded, or sent anywhere except directly to Meta and OpenAI's own APIs. You'll re-paste it each time you open this file.</p>
+    <div class="field-row">
+      <div><label for="wabaId">WhatsApp Business Account (WABA) ID</label><input type="text" id="wabaId" placeholder="e.g. 102938475601234" autocomplete="off"></div>
+      <div><label for="appId">Facebook App ID</label><input type="text" id="appId" placeholder="e.g. 987654321012345" autocomplete="off"></div>
+      <div class="narrow"><label for="graphVersion">Graph API version</label><input type="text" id="graphVersion" value="v23.0" autocomplete="off"></div>
+    </div>
+    <div class="field-row">
+      <div><label for="accessToken">System user access token</label><input type="password" id="accessToken" placeholder="Paste your permanent access token" autocomplete="off"></div>
+      <div><label for="phoneNumberId">Phone number ID <span style="font-weight:400;color:var(--gray)">(optional — not used for template creation)</span></label><input type="text" id="phoneNumberId" placeholder="e.g. 109876543210001" autocomplete="off"></div>
+    </div>
+    <div class="row-flex">
+      <button class="btn" id="btnConnect" onclick="testConnection()">Test connection</button>
+    </div>
+    <div class="msg" id="setupMsg"></div>
+    <div class="hint">
+      Find these in Meta Business Settings → System Users (access token, scoped to
+      <b>whatsapp_business_management</b> if possible — this token can manage your templates,
+      so keep it as narrowly scoped as your setup allows) and WhatsApp Manager (WABA ID, phone number ID).
+      The App ID is the app your system user token belongs to — it's only used for the header-image
+      upload step, a separate API from template creation. Test connection calls the read-only
+      "list templates" endpoint. If a call ever fails with an "appsecret_proof" error, your app has
+      "Require App Secret" enabled, which this version doesn't implement — ask to add it if you hit that.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>AI compliance checker (OpenAI)</h2>
+    <p class="sub">Used only to check each template's declared category against Meta's actual criteria before submission — see the Validate tab. Deterministic format checks (lengths, variables, buttons) don't need this and always run for free.</p>
+    <div class="field-row">
+      <div><label for="openaiKey">OpenAI API key</label><input type="password" id="openaiKey" placeholder="sk-..." autocomplete="off" oninput="onOpenAIKeyChange()"></div>
+      <div class="narrow"><label for="openaiModel">Model</label><input type="text" id="openaiModel" value="gpt-4.1-mini" autocomplete="off"></div>
+    </div>
+    <div class="hint purple">
+      A small/mini-tier model is intentional — this is a short classification + optional rewrite task,
+      not deep reasoning, and it keeps token cost down. Check
+      <span class="mono">platform.openai.com/settings/organization/billing</span> for the current
+      cheapest model that supports structured outputs (<span class="mono">response_format: json_schema</span>)
+      and swap the field if a cheaper one exists. Consider using a project-scoped key with a spend cap,
+      since this key also lives in browser memory during use.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. IMPORT ============ -->
+<section id="tab-import">
+  <div class="card">
+    <h2>Template sheet (CSV)</h2>
+    <p class="sub">One row = one template in one language. Columns are matched by header name, so column order doesn't matter.</p>
+    <div class="row-flex" style="margin-bottom:12px">
+      <button class="btn secondary" onclick="downloadTemplateCSV()">⬇ Download CSV template (with 2 example rows)</button>
+      <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none" onchange="onCSVFile(this.files)">
+      <button class="btn" onclick="document.getElementById('csvFile').click()">Upload CSV file</button>
+    </div>
+    <label for="csvPaste">…or paste CSV text here</label>
+    <textarea id="csvPaste" placeholder="template_name,language,category,header_type,..."></textarea>
+    <div class="row-flex" style="margin-top:10px">
+      <button class="btn secondary" onclick="onCSVPaste()">Import pasted CSV</button>
+    </div>
+    <div class="msg" id="importMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Header images</h2>
+    <p class="sub">Drop every image referenced in the <span class="mono">header_image_file</span> column. Matched by exact filename. JPG/PNG, max 5&nbsp;MB each.</p>
+    <div class="dropzone" id="imgDrop" onclick="document.getElementById('imgFiles').click()">
+      Drop image files here, or click to choose
+    </div>
+    <input type="file" id="imgFiles" accept="image/png,image/jpeg" multiple style="display:none" onchange="onImageFiles(this.files)">
+    <div class="filelist" id="imgList">No images loaded yet.</div>
+  </div>
+</section>
+
+<!-- ============ 3. VALIDATE ============ -->
+<section id="tab-validate">
+  <div class="card">
+    <h2>Pre-flight validation</h2>
+    <p class="sub">Two layers. Format checks (lengths, variables, buttons) are free and instant. The AI compliance check specifically verifies that each template's declared category — especially Utility — genuinely matches Meta's criteria, since a mismatch risks a <span class="mono">TAG_CONTENT_MISMATCH</span> rejection and account-level enforcement. Utility rows must pass the AI check before they can be submitted.</p>
+    <div class="row-flex">
+      <button class="btn" onclick="runValidation()">Run validation</button>
+      <button class="btn ai" id="btnAICheck" onclick="runAICheck()">🤖 Run AI compliance check</button>
+      <span style="font-size:12.5px;color:var(--gray)" id="dupCheckNote"></span>
+    </div>
+    <div style="font-size:12.5px;color:var(--gray);margin-top:6px" id="aiCheckNote"></div>
+    <div class="summary" id="valSummary" style="margin-top:14px"></div>
+    <div id="valTableWrap"></div>
+  </div>
+</section>
+
+<!-- ============ 4. SUBMIT ============ -->
+<section id="tab-submit">
+  <div class="card">
+    <h2>Submit to Meta (Graph API)</h2>
+    <p class="sub">Only rows that passed validation — and, for Utility, the AI compliance check — appear here. Submission is sequential with a 1-second gap; a failed row never stops the batch. Meta caps template creation at 100 per WABA per hour.</p>
+    <div class="row-flex">
+      <button class="btn" id="btnSubmit" onclick="submitSelected()">Submit selected rows</button>
+      <label style="font-weight:400;font-size:13px;margin:0"><input type="checkbox" id="selAll" checked onchange="toggleSelectAll(this.checked)"> select all</label>
+    </div>
+    <div id="submitTableWrap" style="margin-top:14px"></div>
+    <div id="submitLog"></div>
+  </div>
+</section>
+
+<!-- ============ 5. STATUS ============ -->
+<section id="tab-status">
+  <div class="card">
+    <h2>Approval status</h2>
+    <p class="sub">Meta usually reviews within minutes to 24 hours. Refresh pulls the live status for every template on the account and matches your submitted rows by name.</p>
+    <div class="row-flex">
+      <button class="btn" onclick="refreshStatus()">↻ Refresh statuses</button>
+      <button class="btn secondary" onclick="exportResultsCSV()">⬇ Export results CSV</button>
+      <span style="font-size:12.5px;color:var(--gray)" id="statusNote"></span>
+    </div>
+    <div class="summary" id="statusSummary" style="margin-top:14px"></div>
+    <div id="statusTableWrap"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+'use strict';
+
+/* ================================================================
+   Constants — Meta Graph API contract verified 2026-07-16 against
+   developers.facebook.com/documentation/business-messaging/whatsapp
+   (template-api, template components, resumable upload). See
+   docs/2026-07-14-whatsapp-template-approver-design.md for the
+   superseded Interakt-BSP version this replaced.
+   ================================================================ */
+const OPENAI_CHAT_URL = 'https://api.openai.com/v1/chat/completions';
+const AI_BATCH_SIZE = 12;
+
+const SHEET_COLUMNS = [
+  'template_name','language','category','header_type','header_text','header_sample',
+  'header_image_file','body','body_sample_1','body_sample_2','body_sample_3','body_sample_4',
+  'footer','button_type',
+  'button1_type','button1_text','button1_value',
+  'button2_type','button2_text','button2_value',
+  'button3_type','button3_text','button3_value',
+  'url_button_sample'
+];
+const REQUIRED_COLUMNS = ['template_name','language','category','header_type','body'];
+const OUTPUT_COLUMNS = ['meta_template_id','submitted_at','approval_status','rejected_reason','ai_verdict','ai_reason'];
+
+const URL_SHORTENERS = ['bit.ly','tinyurl.com','goo.gl','t.co','ow.ly','is.gd','buff.ly','rebrand.ly','cutt.ly','rb.gy','tiny.cc','shorturl.at'];
+const PLACEHOLDER_SAMPLES = new Set(['test','testing','xxx','xx','abc','abcd','sample','asdf','n/a','na','x','...','-','value']);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const LANGUAGE_CODES = { english: 'en', hindi: 'hi' };
+const CATEGORY_CODES = { marketing: 'MARKETING', utility: 'UTILITY' };
+
+const AI_SYSTEM_PROMPT =
+  'You review WhatsApp Business template drafts against Meta\'s message-template category rules. ' +
+  'UTILITY is only for a fact tied to an existing transaction, order, subscription, or account action the ' +
+  'customer already has — factual, neutral, no pitch. MARKETING is anything promotional, relationship-building, ' +
+  'or inviting a first interaction, meeting, or purchase. Meta rejects mismatches as TAG_CONTENT_MISMATCH and can ' +
+  'silently recategorize repeat offenders, restricting future Utility approvals on the whole account. ' +
+  'For each template: verdict is PASS if the declared category genuinely fits the content, FAIL if it does not. ' +
+  'If FAIL and a genuine existing-account/transaction hook is plausible from the given context, set ' +
+  'suggested_category to UTILITY and suggested_rewrite to an honest rewrite that surfaces that real hook — ' +
+  'never invent a transaction that isn\'t implied by the input. If no real hook exists, set suggested_category to ' +
+  'MARKETING and suggested_rewrite to null — do not disguise marketing content as utility. ' +
+  'reason must be one short sentence, under 20 words.';
+
+const AI_RESPONSE_SCHEMA = {
+  type: 'object',
+  properties: {
+    verdicts: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          verdict: { type: 'string', enum: ['PASS', 'FAIL'] },
+          reason: { type: 'string' },
+          suggested_category: { type: ['string', 'null'], enum: ['MARKETING', 'UTILITY', null] },
+          suggested_rewrite: { type: ['string', 'null'] }
+        },
+        required: ['id', 'verdict', 'reason', 'suggested_category', 'suggested_rewrite'],
+        additionalProperties: false
+      }
+    }
+  },
+  required: ['verdicts'],
+  additionalProperties: false
+};
+
+/* ================================================================
+   State — memory only (no localStorage in target environment)
+   ================================================================ */
+const state = {
+  meta: { wabaId: '', appId: '', accessToken: '', phoneNumberId: '', graphVersion: 'v23.0' },
+  connected: false,
+  accountCount: null,
+  accountNames: null,   // Set of template names already on the account
+  openai: { apiKey: '', model: 'gpt-4.1-mini' },
+  aiCache: new Map(),   // contentHash -> verdict object
+  aiUsage: { promptTokens: 0, completionTokens: 0, calls: 0 },
+  rows: [],             // {idx, data:{col:val}, errors:[], warnings:[], validated,
+                        //  selected, subStatus, metaTemplateId, submittedAt,
+                        //  approvalStatus, rejectionReason, apiError, aiVerdict, aiHash}
+  images: new Map(),    // filename -> File
+  submitting: false
+};
+
+function graphBase() { return 'https://graph.facebook.com/' + (state.meta.graphVersion || 'v23.0'); }
+
+/* ================================================================
+   Tab navigation
+   ================================================================ */
+document.getElementById('tabs').addEventListener('click', function (e) {
+  const btn = e.target.closest('button[data-tab]');
+  if (btn) showTab(btn.dataset.tab);
+});
+function showTab(id) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + id));
+  if (id === 'submit') renderSubmitTable();
+  if (id === 'status') renderStatusTable();
+}
+function markStepDone(tab, done) {
+  const btn = document.querySelector('nav button[data-tab="' + tab + '"]');
+  if (btn) btn.classList.toggle('done', !!done);
+}
+
+/* ================================================================
+   Small helpers
+   ================================================================ */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function showMsg(id, text, kind) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg show ' + kind;
+}
+function hideMsg(id) { document.getElementById(id).className = 'msg'; }
+function cap(s) { s = String(s || '').trim().toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function downloadText(filename, text, mime) {
+  const blob = new Blob([text], { type: mime || 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+function hashStr(s) {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) | 0; }
+  return (h >>> 0).toString(36);
+}
+
+/* ================================================================
+   Meta Graph API
+   ================================================================ */
+async function metaFetch(pathOrUrl, opts) {
+  opts = opts || {};
+  const url = /^https?:\/\//.test(pathOrUrl) ? pathOrUrl : graphBase() + pathOrUrl;
+  const authScheme = opts.authScheme || 'Bearer';
+  const headers = Object.assign({ 'Authorization': authScheme + ' ' + state.meta.accessToken }, opts.headers || {});
+  const fetchOpts = Object.assign({}, opts, { headers });
+  delete fetchOpts.authScheme;
+  const res = await fetch(url, fetchOpts);
+  let body = null;
+  try { body = await res.json(); } catch (e) { /* non-JSON error body */ }
+  if (!res.ok) {
+    const msg = (body && body.error && body.error.message) || ('HTTP ' + res.status + ' ' + res.statusText);
+    const err = new Error(msg);
+    err.status = res.status;
+    err.graphError = body && body.error;
+    throw err;
+  }
+  return body;
+}
+
+async function testConnection() {
+  state.meta.wabaId = document.getElementById('wabaId').value.trim();
+  state.meta.appId = document.getElementById('appId').value.trim();
+  state.meta.accessToken = document.getElementById('accessToken').value.trim();
+  state.meta.phoneNumberId = document.getElementById('phoneNumberId').value.trim();
+  state.meta.graphVersion = document.getElementById('graphVersion').value.trim() || 'v23.0';
+  hideMsg('setupMsg');
+  if (!state.meta.wabaId || !state.meta.accessToken) {
+    showMsg('setupMsg', 'WABA ID and access token are required to test the connection.', 'err');
+    return;
+  }
+  const btn = document.getElementById('btnConnect');
+  btn.disabled = true; btn.textContent = 'Testing…';
+  try {
+    const data = await metaFetch('/' + state.meta.wabaId + '/message_templates?limit=1&fields=name');
+    state.connected = true;
+    state.accountCount = (data && Array.isArray(data.data)) ? (data.data.length && data.paging ? null : data.data.length) : null;
+    const badge = document.getElementById('metaBadge');
+    badge.classList.add('ok');
+    document.getElementById('connText').textContent = 'Meta: connected';
+    showMsg('setupMsg', 'Connected to WABA ' + state.meta.wabaId + '.' +
+      (state.meta.appId ? '' : ' Note: no App ID set — image header uploads will fail until you add one.'), 'ok');
+    markStepDone('setup', true);
+  } catch (e) {
+    state.connected = false;
+    document.getElementById('metaBadge').classList.remove('ok');
+    document.getElementById('connText').textContent = 'Meta: not connected';
+    markStepDone('setup', false);
+    showMsg('setupMsg', 'Connection failed: ' + e.message +
+      (e.status === 401 || e.status === 400 ? ' — check the WABA ID and access token.' : ''), 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Test connection';
+  }
+}
+
+function onOpenAIKeyChange() {
+  state.openai.apiKey = document.getElementById('openaiKey').value.trim();
+  const badge = document.getElementById('aiBadge');
+  badge.classList.toggle('ai-ok', !!state.openai.apiKey);
+  document.getElementById('aiConnText').textContent = state.openai.apiKey ? 'AI: key set' : 'AI: no key';
+}
+
+/** Fetch every template on the account (paginated via paging.next). */
+async function fetchAllAccountTemplates() {
+  const all = [];
+  let url = '/' + state.meta.wabaId + '/message_templates?limit=100&fields=id,name,status,category,language,rejected_reason';
+  for (let page = 0; page < 60; page++) {   // safety cap
+    const data = await metaFetch(url);
+    const list = (data && data.data) || [];
+    all.push.apply(all, list);
+    if (!data || !data.paging || !data.paging.next) break;
+    url = data.paging.next;
+  }
+  return all;
+}
+
+/* ================================================================
+   CSV — RFC-4180 parse & serialize (quoted cells, embedded newlines)
+   ================================================================ */
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else inQ = false;
+      } else field += c;
+    } else {
+      if (c === '"') inQ = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n') { row.push(field); field = ''; rows.push(row); row = []; }
+      else if (c === '\r') {
+        if (text[i + 1] !== '\n') { row.push(field); field = ''; rows.push(row); row = []; }
+      }
+      else field += c;
+    }
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function csvCell(v) {
+  v = String(v == null ? '' : v);
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function toCSV(headerRow, dataRows) {
+  return [headerRow].concat(dataRows).map(r => r.map(csvCell).join(',')).join('\r\n');
+}
+
+/* ================================================================
+   Import
+   ================================================================ */
+function onCSVFile(files) {
+  if (!files || !files.length) return;
+  const reader = new FileReader();
+  reader.onload = () => importCSVText(String(reader.result));
+  reader.readAsText(files[0]);
+}
+function onCSVPaste() {
+  const text = document.getElementById('csvPaste').value;
+  if (!text.trim()) { showMsg('importMsg', 'Nothing to import — the paste box is empty.', 'err'); return; }
+  importCSVText(text);
+}
+function importCSVText(text) {
+  hideMsg('importMsg');
+  text = text.replace(/^﻿/, '');
+  const grid = parseCSV(text).filter(r => r.some(c => String(c).trim() !== ''));
+  if (grid.length < 2) {
+    showMsg('importMsg', 'Need a header row plus at least one data row.', 'err');
+    return;
+  }
+  const headers = grid[0].map(h => String(h).trim().toLowerCase());
+  const missing = REQUIRED_COLUMNS.filter(c => headers.indexOf(c) === -1);
+  if (missing.length) {
+    showMsg('importMsg', 'Missing required column(s): ' + missing.join(', ') +
+      '. Use the downloadable CSV template to avoid header drift.', 'err');
+    return;
+  }
+  const unknown = headers.filter(h => h && SHEET_COLUMNS.indexOf(h) === -1 && OUTPUT_COLUMNS.indexOf(h) === -1);
+
+  state.rows = grid.slice(1).map((cells, i) => {
+    const data = {};
+    SHEET_COLUMNS.forEach(c => { data[c] = ''; });
+    headers.forEach((h, j) => { if (SHEET_COLUMNS.indexOf(h) !== -1) data[h] = String(cells[j] == null ? '' : cells[j]).trim(); });
+    return {
+      idx: i + 1, data,
+      errors: [], warnings: [], validated: false,
+      selected: true, subStatus: 'draft',
+      metaTemplateId: '', submittedAt: '', approvalStatus: '', rejectionReason: '', apiError: '',
+      aiVerdict: null, aiHash: ''
+    };
+  });
+
+  let msg = 'Imported ' + state.rows.length + ' template row(s).';
+  if (unknown.length) msg += ' Ignored unknown column(s): ' + unknown.join(', ') + '.';
+  showMsg('importMsg', msg, 'ok');
+  markStepDone('import', true);
+  markStepDone('validate', false);
+  document.getElementById('valSummary').innerHTML = '';
+  document.getElementById('valTableWrap').innerHTML = '';
+  document.getElementById('aiCheckNote').textContent = '';
+}
+
+function downloadTemplateCSV() {
+  const ex1 = {
+    template_name: 'diwali_offer_en', language: 'English', category: 'Marketing',
+    header_type: 'image', header_text: '', header_sample: '', header_image_file: 'diwali-offer.jpg',
+    body: 'Hi {{1}}, this Diwali get *20% off* your first month at {{2}}. Limited beds available — book before 31 October and move in hassle-free. Reply YES and our team will call you today.',
+    body_sample_1: 'Rahul', body_sample_2: 'Sharma PG Noida', body_sample_3: '', body_sample_4: '',
+    footer: 'RentOk — PG living made easy', button_type: 'cta',
+    button1_type: 'url', button1_text: 'Book Now', button1_value: 'https://rentok.com/book',
+    button2_type: 'phone', button2_text: 'Call Us', button2_value: '+919999999999',
+    button3_type: '', button3_text: '', button3_value: '', url_button_sample: ''
+  };
+  const ex2 = {
+    template_name: 'rent_reminder_hi', language: 'Hindi', category: 'Utility',
+    header_type: 'none', header_text: '', header_sample: '', header_image_file: '',
+    body: 'नमस्ते {{1}}, आपके {{2}} महीने का किराया ₹{{3}} अभी बकाया है। कृपया समय पर भुगतान करें ताकि कोई अतिरिक्त शुल्क न लगे। धन्यवाद।',
+    body_sample_1: 'राहुल', body_sample_2: 'जुलाई', body_sample_3: '8500', body_sample_4: '',
+    footer: '', button_type: 'quick_reply',
+    button1_type: '', button1_text: 'भुगतान हो गया', button1_value: '',
+    button2_type: '', button2_text: 'मदद चाहिए', button2_value: '',
+    button3_type: '', button3_text: '', button3_value: '', url_button_sample: ''
+  };
+  const rows = [ex1, ex2].map(ex => SHEET_COLUMNS.map(c => ex[c] || ''));
+  downloadText('rentok-whatsapp-templates.csv', toCSV(SHEET_COLUMNS.slice(), rows));
+}
+
+/* ---------------- images ---------------- */
+function onImageFiles(files) { addImages(files); }
+function addImages(files) {
+  for (const f of files) state.images.set(f.name, f);
+  renderImageList();
+}
+function renderImageList() {
+  const el = document.getElementById('imgList');
+  if (!state.images.size) { el.textContent = 'No images loaded yet.'; return; }
+  el.innerHTML = Array.from(state.images.values()).map(f =>
+    '<span class="fname">' + esc(f.name) + '</span> (' + (f.size / 1024).toFixed(0) + ' KB)'
+  ).join(' · ');
+}
+(function wireDropzone() {
+  const dz = document.getElementById('imgDrop');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', e => addImages(e.dataTransfer.files));
+})();
+
+/* ================================================================
+   Deterministic validation — every rule mirrors a real Meta rejection
+   ================================================================ */
+const DEVANAGARI_RE = /[ऀ-ॿ]/;
+
+function extractVars(text) {
+  const nums = [], bad = [];
+  const re = /\{\{([^{}]*)\}\}/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    if (/^[1-9][0-9]*$/.test(m[1].trim()) && m[1] === m[1].trim() && /^[1-9][0-9]*$/.test(m[1])) nums.push(parseInt(m[1], 10));
+    else bad.push(m[1]);
+  }
+  return { nums, bad };
+}
+function varChecks(text, where, errs) {
+  const v = extractVars(text);
+  v.bad.forEach(b => errs.push(where + ': variable "{{' + b + '}}" is invalid — only {{1}}, {{2}}… with plain numbers are allowed'));
+  const uniq = Array.from(new Set(v.nums)).sort((a, b) => a - b);
+  if (uniq.length) {
+    for (let i = 0; i < uniq.length; i++) {
+      if (uniq[i] !== i + 1) { errs.push(where + ': variables must be sequential from {{1}} with no gaps (found {{' + uniq.join('}}, {{') + '}})'); break; }
+    }
+  }
+  if (/\}\}\s*\{\{/.test(text)) errs.push(where + ': two variables sit next to each other with no words between — Meta auto-rejects this');
+  const t = text.trim();
+  if (/^\{\{[0-9]+\}\}/.test(t)) errs.push(where + ': cannot START with a variable (dangling parameter — auto-reject)');
+  if (/\{\{[0-9]+\}\}$/.test(t)) errs.push(where + ': cannot END with a variable (dangling parameter — auto-reject)');
+  return uniq.length ? uniq[uniq.length - 1] : 0;
+}
+function collectButtons(d) {
+  const out = [];
+  for (let i = 1; i <= 3; i++) {
+    const type = (d['button' + i + '_type'] || '').trim().toLowerCase();
+    const text = (d['button' + i + '_text'] || '').trim();
+    const value = (d['button' + i + '_value'] || '').trim();
+    if (type || text || value) out.push({ i, type, text, value });
+  }
+  return out;
+}
+function isUtility(r) { return (r.data.category || '').trim().toLowerCase() === 'utility'; }
+
+function validateRow(row, nameCounts) {
+  const d = row.data;
+  const errs = [], warns = [];
+
+  // --- name
+  const name = d.template_name;
+  if (!name) errs.push('template_name is required');
+  else {
+    if (!/^[a-z0-9_]+$/.test(name)) errs.push('template_name must be lowercase letters, numbers and underscores only');
+    if (name.length > 512) errs.push('template_name too long (max 512)');
+    if (nameCounts[name] > 1) errs.push('template_name is duplicated within the sheet');
+    if (state.accountNames && state.accountNames.has(name)) errs.push('a template with this name already exists on the account');
+  }
+
+  // --- language & category
+  const lang = (d.language || '').trim().toLowerCase();
+  if (lang !== 'english' && lang !== 'hindi') errs.push('language must be "English" or "Hindi"');
+  const cat = (d.category || '').trim().toLowerCase();
+  if (cat !== 'marketing' && cat !== 'utility') errs.push('category must be "Marketing" or "Utility"');
+
+  // --- body
+  const body = d.body;
+  if (!body) errs.push('body is required');
+  else {
+    if (body.length > 1024) errs.push('body is ' + body.length + ' chars — max 1024');
+    const maxVar = varChecks(body, 'body', errs);
+    if (maxVar > 4) errs.push('body uses ' + maxVar + ' variables — this sheet supports up to 4 (body_sample_1..4)');
+    for (let i = 1; i <= Math.min(maxVar, 4); i++) {
+      const s = (d['body_sample_' + i] || '').trim();
+      if (!s) errs.push('body_sample_' + i + ' is required (one realistic sample per variable — Meta reviews them)');
+      else if (PLACEHOLDER_SAMPLES.has(s.toLowerCase())) errs.push('body_sample_' + i + ' ("' + s + '") looks like a placeholder — use a realistic value');
+    }
+    const words = body.replace(/\{\{[0-9]+\}\}/g, ' ').split(/\s+/).filter(Boolean).length;
+    if (maxVar > 0 && words < 3 * maxVar + 1) {
+      warns.push('body is variable-heavy: ' + words + ' words for ' + maxVar + ' variable(s) — Meta may reject; aim for at least ' + (3 * maxVar + 1) + ' words');
+    }
+    if (lang === 'hindi' && !DEVANAGARI_RE.test(body)) errs.push('language is Hindi but the body has no Devanagari — Hinglish in Latin script should be language "English"');
+    if (lang === 'english' && DEVANAGARI_RE.test(body)) errs.push('language is English but the body contains Devanagari — mark the row as Hindi instead');
+  }
+
+  // --- header
+  const ht = (d.header_type || 'none').trim().toLowerCase() || 'none';
+  if (['none', 'text', 'image'].indexOf(ht) === -1) errs.push('header_type must be none / text / image');
+  if (ht === 'text') {
+    if (!d.header_text) errs.push('header_text is required when header_type is text');
+    else {
+      if (d.header_text.length > 60) errs.push('header_text is ' + d.header_text.length + ' chars — max 60');
+      const hv = extractVars(d.header_text);
+      hv.bad.forEach(b => errs.push('header_text: variable "{{' + b + '}}" is invalid'));
+      if (hv.nums.length > 1) errs.push('header_text can hold at most ONE variable');
+      if (hv.nums.length === 1 && hv.nums[0] !== 1) errs.push('the header variable must be {{1}}');
+      if (hv.nums.length === 1 && !(d.header_sample || '').trim()) errs.push('header_sample is required because header_text has a variable');
+    }
+  }
+  if (ht === 'image') {
+    const fn = d.header_image_file;
+    if (!fn) errs.push('header_image_file is required when header_type is image');
+    else {
+      const f = state.images.get(fn);
+      if (!f) errs.push('image "' + fn + '" is not loaded — drop it on the Import tab (filename must match exactly)');
+      else {
+        if (['image/jpeg', 'image/png'].indexOf(f.type) === -1) errs.push('image "' + fn + '" must be JPG or PNG (got ' + (f.type || 'unknown') + ')');
+        if (f.size > MAX_IMAGE_BYTES) errs.push('image "' + fn + '" is ' + (f.size / 1048576).toFixed(1) + ' MB — max 5 MB');
+      }
+      if (!state.meta.appId) errs.push('header_type is image but no Facebook App ID is set on the Setup tab — required for the media upload step');
+    }
+  }
+
+  // --- footer
+  if (d.footer) {
+    if (d.footer.length > 60) errs.push('footer is ' + d.footer.length + ' chars — max 60');
+    if (/\{\{/.test(d.footer)) errs.push('footer cannot contain variables');
+  }
+
+  // --- buttons (Meta limits: up to 2 URL + 1 phone for CTA, up to 3 quick replies in this sheet)
+  const bt = (d.button_type || 'none').trim().toLowerCase() || 'none';
+  const buttons = collectButtons(d);
+  if (['none', 'cta', 'quick_reply'].indexOf(bt) === -1) errs.push('button_type must be none / cta / quick_reply');
+  if (bt === 'none' && buttons.length) warns.push('button columns are filled but button_type is none — buttons will be ignored');
+  if (bt === 'cta') {
+    if (!buttons.length) errs.push('button_type is cta but no button columns are filled');
+    let urls = 0, phones = 0, dynamicUrl = false;
+    buttons.forEach(b => {
+      if (!b.text) errs.push('button' + b.i + '_text is required');
+      else if (b.text.length > 25) errs.push('button' + b.i + '_text is ' + b.text.length + ' chars — max 25');
+      if (b.type === 'url') {
+        urls++;
+        if (!/^https:\/\/|^http:\/\//.test(b.value)) errs.push('button' + b.i + '_value must be a full URL starting with https://');
+        if (b.value.length > 2000) errs.push('button' + b.i + '_value URL exceeds Meta\'s 2000 char max');
+        if (/\{\{1\}\}/.test(b.value)) dynamicUrl = true;
+      } else if (b.type === 'phone') {
+        phones++;
+        if (!/^\+[0-9]{8,15}$/.test(b.value)) errs.push('button' + b.i + '_value must be a phone in international format, e.g. +919999999999');
+      } else {
+        errs.push('button' + b.i + '_type must be "url" or "phone" for CTA buttons');
+      }
+    });
+    if (urls > 2) errs.push('Meta allows at most two URL buttons per template');
+    if (phones > 1) errs.push('Meta allows at most one phone button per template');
+    if (dynamicUrl && !(d.url_button_sample || '').trim()) errs.push('url_button_sample is required because a button URL contains {{1}} (send the full sample URL)');
+  }
+  if (bt === 'quick_reply') {
+    if (!buttons.length) errs.push('button_type is quick_reply but no button text is filled');
+    if (buttons.length > 3) errs.push('at most 3 quick replies are allowed');
+    buttons.forEach(b => {
+      if (!b.text) errs.push('button' + b.i + '_text is required');
+      else if (b.text.length > 25) errs.push('button' + b.i + '_text is ' + b.text.length + ' chars — max 25');
+    });
+  }
+
+  // --- URL shorteners anywhere
+  const hay = (body + ' ' + buttons.map(b => b.value).join(' ')).toLowerCase();
+  URL_SHORTENERS.forEach(s => { if (hay.indexOf(s) !== -1) errs.push('URL shortener "' + s + '" found — Meta rejects shorteners; use a full rentok.com link'); });
+
+  row.errors = errs;
+  row.warnings = warns;
+  row.validated = true;
+  return errs.length === 0;
+}
+
+async function runValidation() {
+  if (!state.rows.length) {
+    document.getElementById('valSummary').innerHTML = '';
+    document.getElementById('valTableWrap').innerHTML =
+      '<p style="font-size:13px;color:var(--gray)">No rows imported yet — go to the Import tab first.</p>';
+    return;
+  }
+  const note = document.getElementById('dupCheckNote');
+  state.accountNames = null;
+  if (state.connected) {
+    note.textContent = 'Checking names against the account…';
+    try {
+      const tpls = await fetchAllAccountTemplates();
+      state.accountNames = new Set(tpls.map(t => String(t.name || '').toLowerCase()));
+      note.textContent = 'Checked against ' + tpls.length + ' existing account templates.';
+    } catch (e) {
+      note.textContent = 'Could not fetch account templates (' + e.message + ') — duplicate-name check vs the account was skipped.';
+    }
+  } else {
+    note.textContent = 'Not connected — duplicate-name check vs the account was skipped.';
+  }
+
+  const nameCounts = {};
+  state.rows.forEach(r => { const n = r.data.template_name; nameCounts[n] = (nameCounts[n] || 0) + 1; });
+  state.rows.forEach(r => validateRow(r, nameCounts));
+  renderValidationTable();
+}
+
+/* ================================================================
+   Combined validation + AI-verdict rendering
+   ================================================================ */
+function rowStatus(r) {
+  if (!r.validated) return { tier: 'pending', label: '— not validated —' };
+  if (r.errors.length) return { tier: 'blocked', label: '✗ blocked' };
+  if (isUtility(r)) {
+    if (!r.aiVerdict) return { tier: 'pending', label: '⏳ needs AI check' };
+    if (r.aiVerdict.errored) return { tier: 'pending', label: '⚠ AI check errored' };
+    if (r.aiVerdict.verdict === 'FAIL') return { tier: 'blocked', label: '✗ AI: category mismatch' };
+  }
+  if (r.warnings.length) return { tier: 'warn', label: '⚠ warnings' };
+  if (r.aiVerdict && r.aiVerdict.verdict === 'FAIL') return { tier: 'warn', label: '⚠ AI flagged' };
+  return { tier: 'ready', label: '✓ ready' };
+}
+function pillClass(tier) {
+  return tier === 'blocked' ? 'bad' : tier === 'warn' ? 'warn' : tier === 'ready' ? 'ok' : 'muted';
+}
+
+function renderValidationTable() {
+  if (!state.rows.length) return;
+  let ready = 0, warn = 0, blocked = 0, pending = 0;
+  state.rows.forEach(r => {
+    const t = rowStatus(r).tier;
+    if (t === 'ready') ready++; else if (t === 'warn') warn++; else if (t === 'blocked') blocked++; else pending++;
+  });
+
+  document.getElementById('valSummary').innerHTML =
+    '<div class="stat"><b style="color:var(--green)">' + ready + '</b>clean</div>' +
+    '<div class="stat"><b style="color:var(--amber)">' + warn + '</b>with warnings</div>' +
+    '<div class="stat"><b style="color:var(--red)">' + blocked + '</b>blocked</div>' +
+    '<div class="stat"><b style="color:var(--gray)">' + pending + '</b>needs AI check</div>';
+
+  document.getElementById('valTableWrap').innerHTML =
+    '<table><thead><tr><th style="width:36px">#</th><th>Template</th><th style="width:150px">Result</th><th>Problems</th></tr></thead><tbody>' +
+    state.rows.map(r => {
+      const st = rowStatus(r);
+      const pill = '<span class="pill ' + pillClass(st.tier) + '">' + esc(st.label) + '</span>';
+      const items = r.errors.map(e => '<li class="e">' + esc(e) + '</li>')
+        .concat(r.warnings.map(w => '<li class="w">' + esc(w) + '</li>'));
+      if (r.aiVerdict) {
+        if (r.aiVerdict.errored) {
+          items.push('<li class="w">🤖 ' + esc(r.aiVerdict.reason) + '</li>');
+        } else {
+          const cls = r.aiVerdict.verdict === 'PASS' ? 'ok' : (isUtility(r) ? 'e' : 'w');
+          items.push('<li class="' + cls + '">🤖 ' + esc(r.aiVerdict.reason) + '</li>');
+          if (r.aiVerdict.suggested_rewrite) {
+            items.push('<li class="w">🤖 suggests category <b>' + esc(r.aiVerdict.suggested_category || '—') + '</b> — ' +
+              '<button class="btn secondary" style="padding:2px 8px;font-size:11px" onclick="applyAISuggestion(' + r.idx + ')">Apply suggested rewrite</button> ' +
+              '<details><summary>preview</summary><div style="white-space:pre-wrap;margin-top:4px;color:var(--text)">' + esc(r.aiVerdict.suggested_rewrite) + '</div></details></li>');
+          }
+        }
+      } else if (isUtility(r) && r.validated && !r.errors.length) {
+        items.push('<li class="w">🤖 not checked yet — Utility templates need a passing AI compliance check before they can submit</li>');
+      }
+      return '<tr><td>' + r.idx + '</td>' +
+        '<td class="name-cell">' + esc(r.data.template_name || '(no name)') +
+        '<div style="font-weight:400;color:var(--gray)">' + esc(cap(r.data.language)) + ' · ' + esc(cap(r.data.category)) + '</div></td>' +
+        '<td>' + pill + '</td>' +
+        '<td>' + (items.length ? '<ul class="problems">' + items.join('') + '</ul>' : '<span style="color:var(--gray)">—</span>') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+
+  markStepDone('validate', blocked === 0 && pending === 0 && state.rows.length > 0);
+}
+
+/* ================================================================
+   AI compliance check (OpenAI, batched + cached for token efficiency)
+   ================================================================ */
+function aiContentHash(row) {
+  const d = row.data;
+  const key = JSON.stringify({
+    cat: (d.category || '').toLowerCase(), lang: (d.language || '').toLowerCase(),
+    ht: d.header_type, htext: d.header_text, body: d.body, footer: d.footer,
+    bt: d.button_type, buttons: collectButtons(d).map(b => b.type + ':' + b.text + ':' + b.value)
+  });
+  return hashStr(key);
+}
+function aiRowPayload(row) {
+  const d = row.data;
+  const buttonsSummary = collectButtons(d).map(b => (b.type || 'quick_reply') + ':' + b.text).join('; ') || null;
+  return {
+    id: d.template_name,
+    category: d.category,
+    language: d.language,
+    header: d.header_type === 'text' ? d.header_text : (d.header_type === 'image' ? '[image header, no text]' : null),
+    body: d.body,
+    footer: d.footer || null,
+    buttons: buttonsSummary
+  };
+}
+
+async function runAICheck() {
+  const key = state.openai.apiKey = document.getElementById('openaiKey').value.trim();
+  const model = (document.getElementById('openaiModel').value.trim()) || 'gpt-4.1-mini';
+  state.openai.model = model;
+  const note = document.getElementById('aiCheckNote');
+  if (!key) { note.textContent = 'Paste your OpenAI API key on the Setup tab first.'; return; }
+
+  const candidates = state.rows.filter(r => r.validated && !r.errors.length);
+  if (!candidates.length) { note.textContent = 'No validated rows to check — run validation first.'; return; }
+
+  const toCheck = [];
+  candidates.forEach(r => {
+    const hash = aiContentHash(r);
+    r.aiHash = hash;
+    const cached = state.aiCache.get(hash);
+    if (cached) r.aiVerdict = cached; else toCheck.push(r);
+  });
+
+  if (!toCheck.length) {
+    note.textContent = 'All ' + candidates.length + ' row(s) already checked (content unchanged since last run — no tokens spent).';
+    renderValidationTable();
+    return;
+  }
+
+  const btn = document.getElementById('btnAICheck');
+  btn.disabled = true;
+  const originalLabel = btn.textContent;
+  const batches = [];
+  for (let i = 0; i < toCheck.length; i += AI_BATCH_SIZE) batches.push(toCheck.slice(i, i + AI_BATCH_SIZE));
+
+  let batchNum = 0;
+  for (const batch of batches) {
+    batchNum++;
+    btn.textContent = 'Checking ' + batchNum + '/' + batches.length + '…';
+    note.textContent = 'Checking batch ' + batchNum + '/' + batches.length + ' (' + batch.length + ' template(s), ' +
+      (candidates.length - toCheck.length) + ' already cached)…';
+    try {
+      const payload = batch.map(aiRowPayload);
+      const res = await fetch(OPENAI_CHAT_URL, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: model,
+          temperature: 0,
+          messages: [
+            { role: 'system', content: AI_SYSTEM_PROMPT },
+            { role: 'user', content: JSON.stringify(payload) }
+          ],
+          response_format: {
+            type: 'json_schema',
+            json_schema: { name: 'template_verdicts', strict: true, schema: AI_RESPONSE_SCHEMA }
+          }
+        })
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error((body && body.error && body.error.message) || ('HTTP ' + res.status));
+      if (body.usage) {
+        state.aiUsage.promptTokens += body.usage.prompt_tokens || 0;
+        state.aiUsage.completionTokens += body.usage.completion_tokens || 0;
+        state.aiUsage.calls++;
+      }
+      const parsed = JSON.parse(body.choices[0].message.content);
+      const byId = new Map((parsed.verdicts || []).map(v => [v.id, v]));
+      batch.forEach(r => {
+        const v = byId.get(r.data.template_name);
+        if (v) { r.aiVerdict = v; state.aiCache.set(r.aiHash, v); }
+        else { r.aiVerdict = { verdict: 'FAIL', reason: 'AI response omitted this template — re-run the check.', suggested_category: null, suggested_rewrite: null }; }
+      });
+    } catch (e) {
+      batch.forEach(r => {
+        r.aiVerdict = { verdict: null, reason: 'AI check failed: ' + e.message, suggested_category: null, suggested_rewrite: null, errored: true };
+      });
+    }
+    renderValidationTable();
+  }
+
+  btn.disabled = false;
+  btn.textContent = originalLabel;
+  const total = state.aiUsage.promptTokens + state.aiUsage.completionTokens;
+  note.textContent = 'Checked ' + toCheck.length + ' template(s) in ' + batches.length + ' request(s). ' +
+    'Session total so far: ~' + total.toLocaleString() + ' tokens (' + state.aiUsage.promptTokens.toLocaleString() + ' prompt + ' +
+    state.aiUsage.completionTokens.toLocaleString() + ' completion) across ' + state.aiUsage.calls + ' request(s).';
+}
+
+function applyAISuggestion(idx) {
+  const r = state.rows.find(x => x.idx === idx);
+  if (!r || !r.aiVerdict) return;
+  if (r.aiVerdict.suggested_rewrite) r.data.body = r.aiVerdict.suggested_rewrite;
+  if (r.aiVerdict.suggested_category) r.data.category = cap(r.aiVerdict.suggested_category);
+  r.aiVerdict = null;
+  r.aiHash = '';
+  showTab('validate');
+  runValidation();
+  document.getElementById('aiCheckNote').textContent =
+    'Rewrite applied to "' + r.data.template_name + '" — click "Run AI compliance check" again to confirm it now passes.';
+}
+
+/* ================================================================
+   Submit
+   ================================================================ */
+function submittableRows() {
+  return state.rows.filter(r => {
+    if (r.subStatus === 'submitted') return false;
+    const t = rowStatus(r).tier;
+    return t === 'ready' || t === 'warn';
+  });
+}
+function toggleSelectAll(on) {
+  submittableRows().forEach(r => { r.selected = on; });
+  renderSubmitTable();
+}
+function toggleRowSel(idx, on) {
+  const r = state.rows.find(x => x.idx === idx);
+  if (r) r.selected = on;
+}
+function renderSubmitTable() {
+  const wrap = document.getElementById('submitTableWrap');
+  const rows = submittableRows().concat(state.rows.filter(r => r.subStatus === 'submitted'));
+  if (!state.rows.length) { wrap.innerHTML = '<p style="font-size:13px;color:var(--gray)">Import a sheet first (tab 2), then validate it (tab 3).</p>'; return; }
+  if (!rows.length) { wrap.innerHTML = '<p style="font-size:13px;color:var(--gray)">No rows are ready to submit yet — check tab 3 (Utility rows need a passing AI check too).</p>'; return; }
+  wrap.innerHTML =
+    '<table><thead><tr><th style="width:30px"></th><th>Template</th><th>Header</th><th style="width:130px">Status</th></tr></thead><tbody>' +
+    rows.map(r => {
+      const d = r.data;
+      const status =
+        r.subStatus === 'submitted' ? '<span class="pill waiting">sent · ' + esc(r.approvalStatus || 'PENDING') + '</span>' :
+        r.subStatus === 'error' ? '<span class="pill bad" title="' + esc(r.apiError) + '">failed</span>' :
+        r.subStatus === 'submitting' ? '<span class="pill muted">sending…</span>' :
+        '<span class="pill muted">draft</span>';
+      const cb = r.subStatus === 'submitted'
+        ? ''
+        : '<input type="checkbox" ' + (r.selected ? 'checked' : '') + ' onchange="toggleRowSel(' + r.idx + ', this.checked)">';
+      return '<tr><td>' + cb + '</td>' +
+        '<td class="name-cell">' + esc(d.template_name) + '<div style="font-weight:400;color:var(--gray)">' + esc(cap(d.language)) + ' · ' + esc(cap(d.category)) + '</div></td>' +
+        '<td>' + esc(d.header_type === 'image' ? '🖼 ' + d.header_image_file : (d.header_type === 'text' ? 'T: ' + d.header_text : '—')) + '</td>' +
+        '<td>' + status + (r.apiError && r.subStatus === 'error' ? '<div style="color:var(--red);font-size:11.5px;margin-top:3px">' + esc(r.apiError) + '</div>' : '') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+}
+function logLine(s) {
+  const el = document.getElementById('submitLog');
+  el.style.display = 'block';
+  el.textContent += s + '\n';
+  el.scrollTop = el.scrollHeight;
+}
+
+/** Resumable Upload API — two steps: open a session, then push the bytes. Returns a header_handle. */
+async function uploadHeaderImage(file) {
+  if (!state.meta.appId) throw new Error('no Facebook App ID set on the Setup tab');
+  const sessionUrl = graphBase() + '/' + state.meta.appId + '/uploads' +
+    '?file_name=' + encodeURIComponent(file.name) +
+    '&file_length=' + file.size +
+    '&file_type=' + encodeURIComponent(file.type || 'image/jpeg');
+  const session = await metaFetch(sessionUrl, { method: 'POST' });
+  if (!session || !session.id) throw new Error('upload session did not return an id: ' + JSON.stringify(session).slice(0, 200));
+  const uploadRes = await metaFetch('/' + session.id, {
+    method: 'POST',
+    authScheme: 'OAuth',
+    headers: { 'file_offset': '0' },
+    body: file
+  });
+  if (!uploadRes || !uploadRes.h) throw new Error('upload did not return a handle (h): ' + JSON.stringify(uploadRes).slice(0, 200));
+  return uploadRes.h;
+}
+
+function buildComponents(row, headerHandle) {
+  const d = row.data;
+  const ht = (d.header_type || 'none').toLowerCase() || 'none';
+  const components = [];
+
+  if (ht === 'text') {
+    const hv = extractVars(d.header_text);
+    const comp = { type: 'HEADER', format: 'TEXT', text: d.header_text };
+    if (hv.nums.length) comp.example = { header_text: [d.header_sample] };
+    components.push(comp);
+  } else if (ht === 'image') {
+    components.push({ type: 'HEADER', format: 'IMAGE', example: { header_handle: [headerHandle] } });
+  }
+
+  const bodyVars = extractVars(d.body).nums;
+  const maxVar = bodyVars.length ? Math.max.apply(null, bodyVars) : 0;
+  const bodyComp = { type: 'BODY', text: d.body };
+  if (maxVar > 0) {
+    const samples = [];
+    for (let i = 1; i <= maxVar; i++) samples.push(d['body_sample_' + i]);
+    bodyComp.example = { body_text: [samples] };
+  }
+  components.push(bodyComp);
+
+  if (d.footer) components.push({ type: 'FOOTER', text: d.footer });
+
+  const bt = (d.button_type || 'none').toLowerCase() || 'none';
+  const buttons = collectButtons(d);
+  if (bt === 'cta' && buttons.length) {
+    components.push({
+      type: 'BUTTONS',
+      buttons: buttons.map(b => {
+        if (b.type === 'url') {
+          const btnObj = { type: 'URL', text: b.text, url: b.value };
+          if (/\{\{1\}\}/.test(b.value)) btnObj.example = [d.url_button_sample];
+          return btnObj;
+        }
+        return { type: 'PHONE_NUMBER', text: b.text, phone_number: b.value };
+      })
+    });
+  }
+  if (bt === 'quick_reply' && buttons.length) {
+    components.push({ type: 'BUTTONS', buttons: buttons.map(b => ({ type: 'QUICK_REPLY', text: b.text })) });
+  }
+
+  return components;
+}
+
+async function submitSelected() {
+  if (state.submitting) return;
+  if (!state.connected) { alert('Connect on the Setup tab first — a valid Meta connection is needed to submit.'); showTab('setup'); return; }
+  const rows = submittableRows().filter(r => r.selected);
+  if (!rows.length) { alert('Nothing to submit — select at least one ready row.'); return; }
+
+  state.submitting = true;
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  document.getElementById('submitLog').textContent = '';
+  logLine('Submitting ' + rows.length + ' template(s)…');
+
+  let ok = 0, failed = 0;
+  for (const r of rows) {
+    r.subStatus = 'submitting';
+    renderSubmitTable();
+    try {
+      let headerHandle = null;
+      if ((r.data.header_type || '').toLowerCase() === 'image') {
+        logLine('[' + r.data.template_name + '] uploading image ' + r.data.header_image_file + '…');
+        headerHandle = await uploadHeaderImage(state.images.get(r.data.header_image_file));
+        logLine('[' + r.data.template_name + '] image handle received.');
+      }
+      const payload = {
+        name: r.data.template_name,
+        category: CATEGORY_CODES[(r.data.category || '').toLowerCase()],
+        language: LANGUAGE_CODES[(r.data.language || '').toLowerCase()],
+        parameter_format: 'POSITIONAL',
+        components: buildComponents(r, headerHandle)
+      };
+      logLine('[' + r.data.template_name + '] creating template…');
+      const res = await metaFetch('/' + state.meta.wabaId + '/message_templates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      r.subStatus = 'submitted';
+      r.metaTemplateId = res.id || '';
+      r.approvalStatus = res.status || 'PENDING';
+      r.rejectionReason = '';
+      r.submittedAt = new Date().toISOString();
+      r.apiError = '';
+      ok++;
+      const catNote = res.category && res.category !== payload.category
+        ? (' — Meta already recategorized this to ' + res.category + ' on creation')
+        : '';
+      logLine('[' + r.data.template_name + '] ✓ submitted — status ' + r.approvalStatus + catNote +
+        (r.metaTemplateId ? ' (id ' + r.metaTemplateId + ')' : ''));
+    } catch (e) {
+      r.subStatus = 'error';
+      r.apiError = e.message;
+      failed++;
+      logLine('[' + r.data.template_name + '] ✗ FAILED — ' + e.message);
+    }
+    renderSubmitTable();
+    await sleep(1000);   // Meta caps template creation at 100/WABA/hour — stay well under it
+  }
+  logLine('Done. ' + ok + ' submitted, ' + failed + ' failed.');
+  state.submitting = false;
+  btn.disabled = false;
+  markStepDone('submit', ok > 0 && failed === 0);
+  renderStatusTable();
+}
+
+/* ================================================================
+   Status board
+   ================================================================ */
+const WAITING_STATUSES = new Set(['PENDING', 'IN_APPEAL', 'PENDING_DELETION']);
+function normalizeStatus(s) {
+  s = String(s || '').toUpperCase();
+  if (WAITING_STATUSES.has(s)) return 'WAITING';
+  return s || 'WAITING';
+}
+function statusPill(s) {
+  s = String(s || '').toUpperCase();
+  if (s === 'APPROVED') return '<span class="pill ok">APPROVED</span>';
+  if (s === 'REJECTED') return '<span class="pill bad">REJECTED</span>';
+  if (WAITING_STATUSES.has(s)) return '<span class="pill waiting">' + esc(s || 'PENDING') + '</span>';
+  return s ? '<span class="pill muted">' + esc(s) + '</span>' : '<span class="pill muted">not submitted</span>';
+}
+function renderStatusTable() {
+  const wrap = document.getElementById('statusTableWrap');
+  const rows = state.rows.filter(r => r.subStatus === 'submitted' || r.approvalStatus);
+  if (!rows.length) {
+    document.getElementById('statusSummary').innerHTML = '';
+    wrap.innerHTML = '<p style="font-size:13px;color:var(--gray)">Nothing submitted yet.</p>';
+    return;
+  }
+  const counts = { APPROVED: 0, REJECTED: 0, WAITING: 0 };
+  rows.forEach(r => {
+    const s = normalizeStatus(r.approvalStatus);
+    counts[s] = (counts[s] || 0) + 1;
+  });
+  document.getElementById('statusSummary').innerHTML =
+    '<div class="stat"><b style="color:var(--green)">' + (counts.APPROVED || 0) + '</b>approved</div>' +
+    '<div class="stat"><b style="color:var(--blue)">' + (counts.WAITING || 0) + '</b>waiting</div>' +
+    '<div class="stat"><b style="color:var(--red)">' + (counts.REJECTED || 0) + '</b>rejected</div>';
+  wrap.innerHTML =
+    '<table><thead><tr><th>Template</th><th style="width:120px">Status</th><th>Rejected reason</th><th style="width:150px">Template ID</th></tr></thead><tbody>' +
+    rows.map(r =>
+      '<tr><td class="name-cell">' + esc(r.data.template_name) +
+      '<div style="font-weight:400;color:var(--gray)">' + esc(cap(r.data.language)) + ' · submitted ' + esc((r.submittedAt || '').slice(0, 16).replace('T', ' ')) + '</div></td>' +
+      '<td>' + statusPill(r.approvalStatus) + '</td>' +
+      '<td>' + (r.rejectionReason && r.rejectionReason !== 'NONE' ? '<span style="color:var(--red)">' + esc(r.rejectionReason) + '</span>' : '<span style="color:var(--gray)">—</span>') + '</td>' +
+      '<td class="mono">' + esc(r.metaTemplateId || '—') + '</td></tr>'
+    ).join('') + '</tbody></table>';
+}
+
+async function refreshStatus() {
+  const note = document.getElementById('statusNote');
+  if (!state.connected) { note.textContent = 'Connect on the Setup tab first.'; return; }
+  const submitted = state.rows.filter(r => r.subStatus === 'submitted');
+  if (!submitted.length) { note.textContent = 'Nothing submitted yet in this session.'; return; }
+  note.textContent = 'Refreshing…';
+  try {
+    const tpls = await fetchAllAccountTemplates();
+    const byName = new Map();
+    tpls.forEach(t => byName.set(String(t.name || '').toLowerCase(), t));
+    let matched = 0;
+    submitted.forEach(r => {
+      const t = byName.get(String(r.data.template_name).toLowerCase());
+      if (t) {
+        matched++;
+        r.approvalStatus = t.status || r.approvalStatus;
+        r.rejectionReason = t.rejected_reason || '';
+        if (t.id) r.metaTemplateId = t.id;
+      }
+    });
+    note.textContent = 'Refreshed — matched ' + matched + '/' + submitted.length + ' submitted template(s).';
+    renderStatusTable();
+    markStepDone('status', submitted.every(r => String(r.approvalStatus).toUpperCase() === 'APPROVED'));
+  } catch (e) {
+    note.textContent = 'Refresh failed: ' + e.message;
+  }
+}
+
+function exportResultsCSV() {
+  if (!state.rows.length) { alert('Nothing to export yet.'); return; }
+  const header = SHEET_COLUMNS.concat(OUTPUT_COLUMNS);
+  const dataRows = state.rows.map(r => {
+    const base = SHEET_COLUMNS.map(c => r.data[c] || '');
+    return base.concat([
+      r.metaTemplateId, r.submittedAt, r.approvalStatus, r.rejectionReason || r.apiError,
+      r.aiVerdict ? (r.aiVerdict.verdict || '') : '', r.aiVerdict ? (r.aiVerdict.reason || '') : ''
+    ]);
+  });
+  const stamp = new Date().toISOString().slice(0, 10);
+  downloadText('rentok-whatsapp-templates-results-' + stamp + '.csv', toCSV(header, dataRows));
+}
+
+/* Warn before losing in-memory results (no storage in this environment). */
+window.addEventListener('beforeunload', function (e) {
+  if (state.rows.some(r => r.subStatus === 'submitted')) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+</script>
+</body>
+</html>

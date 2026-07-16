@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la ~/Downloads/ | grep -iE \"\\\\.\\(jpg|jpeg|png\\)\" | head -50)",
+      "Read(//Users/anilkandpal/Desktop/rentok-deploy/**)",
+      "Bash(npx vercel *)",
+      "Bash(npx -y skills add inferen-sh/skills --skill social-media-carousel --agent claude-code -g)"
+    ]
+  }
+}
